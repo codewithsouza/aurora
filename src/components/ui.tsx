@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { Clinic } from '../config/clinic'
-import { whatsappUrl } from '../config/clinic'
+import { waLink } from '../config/clinic'
 import { useReveal } from '../hooks/motion'
 
 /* ── Contexto da clínica ───────────────────────────────────── */
@@ -165,7 +165,7 @@ export function WhatsAppButton({
 }) {
   const c = useClinic()
   return (
-    <ButtonLink href={whatsappUrl(c)} external variant={variant} size={size} className={className} data-wa="">
+    <ButtonLink {...waLink(c)} variant={variant} size={size} className={className}>
       <WhatsAppIcon />
       {children}
     </ButtonLink>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fullName, hasRealWhatsapp, whatsappMessage } from '../config/clinic'
+import { DEMO_WA_EVENT, fullName, hasRealWhatsapp, whatsappMessage } from '../config/clinic'
 import { contactUrl, portfolio } from '../config/portfolio'
 import { Arrow, HorizonMark, useClinic, WhatsAppIcon } from './ui'
 
@@ -17,19 +17,25 @@ export function PortfolioBar() {
         <p className="pbar__text">
           <HorizonMark size={18} className="pbar__mark" />
           {prospect ? (
-            <span>
-              Prévia de site feita pela <strong>{portfolio.brand}</strong> para a {fullName(c)}
-              <span className="pbar__muted"> · fotos e textos de exemplo</span>
-            </span>
+            <>
+              <span className="pbar__full">
+                Prévia feita pela <strong>{portfolio.brand}</strong> para: {fullName(c)}
+                <span className="pbar__muted"> · fotos e textos de exemplo</span>
+              </span>
+              <span className="pbar__short"><span className="pbar__pre">Prévia por </span><strong>{portfolio.brand}</strong></span>
+            </>
           ) : (
-            <span>
-              Site-modelo da <strong>{portfolio.brand}</strong>
-              <span className="pbar__muted"> · a Clínica Aurora é fictícia</span>
-            </span>
+            <>
+              <span className="pbar__full">
+                Site-modelo da <strong>{portfolio.brand}</strong>
+                <span className="pbar__muted"> · a Clínica Aurora é fictícia</span>
+              </span>
+              <span className="pbar__short"><span className="pbar__pre">Modelo por </span><strong>{portfolio.brand}</strong></span>
+            </>
           )}
         </p>
         <a className="pbar__cta" href={contactUrl(prospect ? fullName(c) : undefined)} target="_blank" rel="noopener">
-          {prospect ? 'Quero este site' : 'Quero um site assim'} <Arrow />
+          <span className="pbar__cta-long">{prospect ? 'Quero este site' : 'Quero um site assim'}</span><span className="pbar__cta-short">Quero o meu</span> <Arrow />
         </a>
       </div>
     </div>
@@ -48,14 +54,9 @@ export function DemoNotice() {
 
   useEffect(() => {
     if (!active) return
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[data-wa]')
-      if (!a) return
-      e.preventDefault()
-      setOpen(true)
-    }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    const onDemo = () => setOpen(true)
+    window.addEventListener(DEMO_WA_EVENT, onDemo)
+    return () => window.removeEventListener(DEMO_WA_EVENT, onDemo)
   }, [active])
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function DemoNotice() {
       <div className="notice__body">
         <p className="notice__kicker">{prospect ? 'Prévia' : 'Site-modelo'}</p>
         <h2 id="notice-t" className="notice__title">Aqui o paciente cai direto no WhatsApp da clínica.</h2>
-        <p>No site publicado, este botão abre uma conversa com a {fullName(c)} já com a mensagem escrita:</p>
+        <p>No site publicado, este botão abre o WhatsApp da clínica já com a mensagem escrita:</p>
         <blockquote className="notice__msg">
           <WhatsAppIcon size={16} />
           <span>{whatsappMessage(c)}</span>
@@ -86,7 +87,7 @@ export function DemoNotice() {
             <span className="btn__inner">Continuar vendo o site</span>
           </button>
           <a className="btn btn--primary" href={contactUrl(prospect ? fullName(c) : undefined)} target="_blank" rel="noopener">
-            <span className="btn__inner">{prospect ? 'Quero este site' : 'Quero um site assim'} <Arrow /></span>
+            <span className="btn__inner"><span className="pbar__cta-long">{prospect ? 'Quero este site' : 'Quero um site assim'}</span><span className="pbar__cta-short">Quero o meu</span> <Arrow /></span>
           </a>
         </div>
       </div>

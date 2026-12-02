@@ -5,14 +5,15 @@
  */
 export const portfolio = {
   brand: 'Kyberno Atelier',
-  whatsapp: '',
+  whatsapp: '31993715321',
   email: 'contato@kyberno.com.br',
 }
 
 export function contactUrl(clinicName?: string) {
+  // Sem artigo antes do nome da clínica ("Instituto", "Consultório", "Espaço"...).
   const msg = clinicName
-    ? `Olá! Vi a prévia do site para a ${clinicName} e quero conversar sobre o site da minha clínica.`
-    : 'Olá! Vi o site-modelo da Clínica Aurora e quero um site assim para a minha clínica.'
+    ? `Oi, Lucas! Vi a prévia do site que você fez para nós (${clinicName}) e quero conversar.`
+    : 'Oi, Lucas! Vi o site-modelo para clínicas e quero um assim para a minha.'
   if (portfolio.whatsapp) return `https://wa.me/55${portfolio.whatsapp}?text=${encodeURIComponent(msg)}`
   return `mailto:${portfolio.email}?subject=${encodeURIComponent('Site para minha clínica')}&body=${encodeURIComponent(msg)}`
 }

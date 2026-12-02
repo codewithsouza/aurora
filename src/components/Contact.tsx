@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { faq, navFor } from '../config/content'
-import { addressLine, fullName, mapsEmbedUrl, mapsUrl, whatsappUrl } from '../config/clinic'
+import { addressLine, fullName, mapsEmbedUrl, mapsUrl, waLink } from '../config/clinic'
 import { useScrolledPast } from '../hooks/motion'
 import { Arrow, ButtonLink, HorizonMark, Reveal, useClinic, WhatsAppButton, WhatsAppIcon } from './ui'
 
@@ -11,7 +11,7 @@ export function Faq() {
   const [current, setCurrent] = useState(0)
   const base = useId()
   return (
-    <section className="section" aria-labelledby="faq-t">
+    <section id="duvidas" className="section" aria-labelledby="faq-t" data-fab-avoid="">
       <div className="wrap">
         <Reveal as="h2" id="faq-t" className="h2 faq__title">Antes de agendar</Reveal>
         <div className="faq">
@@ -54,7 +54,7 @@ export function Faq() {
 function WhatsAppLinkInline({ children }: { children: React.ReactNode }) {
   const c = useClinic()
   return (
-    <a className="link" href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">
+    <a className="link" {...waLink(c)}>
       {children} <Arrow dir="up-right" />
     </a>
   )
@@ -90,7 +90,7 @@ export function Location() {
             {c.street && <div><dt>Endereço</dt><dd>{c.street}{c.district && ` – ${c.district}`}<br />{c.city} · {c.uf}</dd></div>}
             {c.hoursWeek && <div><dt>Durante a semana</dt><dd>{c.hoursWeek}</dd></div>}
             {c.hoursSat && <div><dt>Sábado</dt><dd>{c.hoursSat.replace(/^Sábado,\s*/i, '')}</dd></div>}
-            {c.whatsappDisplay && <div><dt>WhatsApp</dt><dd><a className="link" href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">{c.whatsappDisplay}</a></dd></div>}
+            {c.whatsappDisplay && <div><dt>WhatsApp</dt><dd><a className="link" {...waLink(c)}>{c.whatsappDisplay}</a></dd></div>}
           </dl>
           <div className="actions">
             <WhatsAppButton />
@@ -121,7 +121,7 @@ export function Footer() {
         <div className="footer__contact">
           <p>{addressLine(c)}</p>
           {c.hoursWeek && <p>{[c.hoursWeek, c.hoursSat].filter(Boolean).join(' · ')}</p>}
-          {c.whatsappDisplay && <p><a href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">WhatsApp {c.whatsappDisplay}</a></p>}
+          {c.whatsappDisplay && <p><a {...waLink(c)}>WhatsApp {c.whatsappDisplay}</a></p>}
         </div>
       </div>
       <div className="wrap footer__legal">
@@ -141,6 +141,7 @@ export function WhatsAppFab() {
   const c = useClinic()
   const past = useScrolledPast(0.6)
   const [nearEnd, setNearEnd] = useState(false)
+  const [overList, setOverList] = useState(false)
   // Some quando a chamada final ou o rodapé aparecem: ali já há botão de agendar.
   useEffect(() => {
     const end = document.getElementById('agendar')
@@ -149,15 +150,33 @@ export function WhatsAppFab() {
     io.observe(end)
     return () => io.disconnect()
   }, [])
-  const visible = past && !nearEnd
+  // No celular, some sobre listas com ícones à direita (áreas, dúvidas) para não cobrir o "+".
+  useEffect(() => {
+    const els = [...document.querySelectorAll('[data-fab-avoid]')]
+    if (!els.length || !('IntersectionObserver' in window)) return
+    const mq = window.matchMedia('(max-width: 860px)')
+    const hit = new Set<Element>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? hit.add(e.target) : hit.delete(e.target)))
+        setOverList(mq.matches && hit.size > 0)
+      },
+      { rootMargin: '-80% 0px 0px 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    const onMq = () => setOverList(mq.matches && hit.size > 0)
+    mq.addEventListener('change', onMq)
+    return () => {
+      io.disconnect()
+      mq.removeEventListener('change', onMq)
+    }
+  }, [])
+  const visible = past && !nearEnd && !overList
   return (
     <a
       className={`fab${visible ? ' is-in' : ''}`}
-      href={whatsappUrl(c)}
-      target="_blank"
-      rel="noopener"
+      {...waLink(c)}
       aria-label="Agendar pelo WhatsApp"
-      data-wa=""
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
     >

@@ -138,10 +138,31 @@ export const fullName = (c: Clinic) => `${c.name}${c.nameAccent ? ` ${c.nameAcce
 /** Na demo, o WhatsApp é fictício: o clique abre um aviso em vez do número. */
 export const hasRealWhatsapp = (c: Clinic) => Boolean(c.whatsapp) && c.mode !== 'demo'
 
-export const whatsappMessage = (c: Clinic) => `Olá! Vim pelo site da ${fullName(c)} e gostaria de agendar uma avaliação.`
+// Sem artigo antes do nome: "Instituto", "Consultório" e "Espaço" não combinam com "da".
+export const whatsappMessage = (_c: Clinic) => 'Olá! Vim pelo site de vocês e gostaria de agendar uma avaliação.'
 
 export const whatsappUrl = (c: Clinic) =>
   c.whatsapp ? `https://wa.me/55${c.whatsapp}?text=${encodeURIComponent(whatsappMessage(c))}` : '#agendar'
+
+/** Evento disparado quando alguém toca em "Agendar" num site sem WhatsApp real (demo/prévia). */
+export const DEMO_WA_EVENT = 'aurora:demo-wa'
+
+/**
+ * Props de todo link de agendamento. Com WhatsApp real, abre o wa.me numa nova aba.
+ * Sem ele, não navega: abre o aviso do site-modelo (não depende de interceptar cliques no documento).
+ */
+export function waLink(c: Clinic) {
+  if (hasRealWhatsapp(c)) return { href: whatsappUrl(c), target: '_blank', rel: 'noopener', 'data-wa': '' } as const
+  return {
+    href: '#agendar',
+    'data-wa': '',
+    role: 'button',
+    onClick: (e: { preventDefault(): void }) => {
+      e.preventDefault()
+      window.dispatchEvent(new Event(DEMO_WA_EVENT))
+    },
+  } as const
+}
 
 const place = (c: Clinic) => [c.street, c.district, `${c.city} - ${c.uf}`].filter(Boolean).join(', ')
 

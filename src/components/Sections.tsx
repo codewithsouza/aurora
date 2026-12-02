@@ -1,8 +1,8 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { areas, audience, differentials, firstVisit, gallery, team } from '../config/content'
 import { photos } from '../config/photos'
-import { fullName, reviewsUrl } from '../config/clinic'
-import { useCountUp, useInView } from '../hooks/motion'
+import { reviewsUrl } from '../config/clinic'
+import { useInView } from '../hooks/motion'
 import { Arrow, Frame, HorizonMark, Label, Reveal, Stars, useClinic, WhatsAppButton } from './ui'
 
 /* ── Manifesto: frase grande + notas de margem ─────────────── */
@@ -91,7 +91,7 @@ export function Areas() {
   const [open, setOpen] = useState<number | null>(0)
   const base = useId()
   return (
-    <section id="atuacao" className="section" aria-labelledby="atuacao-t">
+    <section id="atuacao" className="section" aria-labelledby="atuacao-t" data-fab-avoid="">
       <div className="wrap index-layout">
         <div className="index-layout__head">
           <Label>Áreas de atuação</Label>
@@ -178,7 +178,7 @@ export function Team() {
           <Label className="label--light">Quem conduz o seu caso</Label>
           <Reveal as="h2" id="equipe-t" className="h2 lead-doc__name">{lead.name}</Reveal>
           <Reveal as="p" className="lead lead-doc__role" delay={100}>
-            Responsável técnica pela {fullName(c)}.
+            Responsável técnica pela clínica.
             {c.focus && <> A clínica tem foco em {c.focus.toLowerCase()}.</>} A mesma equipe acompanha você do diagnóstico
             ao acompanhamento.
           </Reveal>
@@ -243,7 +243,6 @@ export function Gallery() {
 export function Reviews() {
   const c = useClinic()
   const { ref, inView } = useInView<HTMLDivElement>(0.35)
-  const count = useCountUp(c.reviewCount ?? 0, inView)
   if (!c.rating) return null
   const score = parseFloat(c.rating.replace(',', '.')) || 0
   const pct = Math.max(0, Math.min(1, score / 5))
@@ -263,8 +262,8 @@ export function Reviews() {
         </div>
         <div className="reviews__copy">
           {c.reviewCount !== null ? (
-            <h2 id="avaliacoes-t" className="reviews__text" aria-label={`${c.reviewCount} pacientes avaliaram a ${fullName(c)} no Google.`}>
-              <span aria-hidden="true"><span className="tabular">{count}</span> pacientes avaliaram a {fullName(c)} no Google.</span>
+            <h2 id="avaliacoes-t" className="reviews__text">
+              <span className="tabular">{c.reviewCount?.toLocaleString('pt-BR')}</span> pacientes avaliaram no Google.
             </h2>
           ) : (
             <h2 id="avaliacoes-t" className="reviews__text">Nota {c.rating} no Google.</h2>
