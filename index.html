@@ -6,9 +6,29 @@
     <title>Clínica Aurora Odontologia · Florianópolis</title>
     <meta name="description" content="Atendimento odontológico com planejamento individual no Centro de Florianópolis: diagnóstico detalhado, conversa franca sobre cada opção e acompanhamento depois do tratamento." />
     <meta name="theme-color" content="#F4EFE7" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <!-- Portfólio/demo fora do Google. Num site de cliente real, VITE_ROBOTS=index, follow. -->
+    <meta name="robots" content="%VITE_ROBOTS%" />
+
+    <!-- Fontes do próprio site: as duas usadas na primeira tela carregam antes -->
+    <link rel="preload" href="/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Compartilhamento (WhatsApp, redes). Crawlers não rodam JS: estes ficam fixos aqui.
+         Portfólio: textos genéricos, servem para qualquer prévia enviada a uma clínica.
+         Site de cliente real: troque pelos dados da clínica e gere a imagem com scripts/og-image.py. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Kyberno Atelier" />
+    <meta property="og:title" content="Uma prévia do site da sua clínica" />
+    <meta property="og:description" content="Site para clínica odontológica: agendamento direto pelo WhatsApp, pensado para o celular e dentro das regras de publicidade do CFO. Por Kyberno Atelier." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Prévia de site para clínica odontológica, Kyberno Atelier" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

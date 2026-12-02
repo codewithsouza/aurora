@@ -1,92 +1,103 @@
-import { useId, useState } from 'react'
-import { faq, nav } from '../config/content'
+import { useEffect, useId, useState } from 'react'
+import { faq, navFor } from '../config/content'
 import { addressLine, fullName, mapsEmbedUrl, mapsUrl, whatsappUrl } from '../config/clinic'
 import { useScrolledPast } from '../hooks/motion'
-import { Accent, Arrow, Eyebrow, Reveal, useClinic, WhatsAppButton, WhatsAppIcon } from './ui'
+import { Arrow, ButtonLink, HorizonMark, Reveal, useClinic, WhatsAppButton, WhatsAppIcon } from './ui'
 
-/* ── FAQ ───────────────────────────────────────────────────── */
+/* ── Dúvidas: mestre-detalhe (desktop) / acordeão (celular) ── */
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0)
+  const c = useClinic()
+  const items = faq.filter((f) => !f.needsSaturday || c.hoursSat)
+  const [current, setCurrent] = useState(0)
   const base = useId()
   return (
-    <section className="section section--sand">
-      <div className="container split">
-        <div className="split__aside">
-          <Reveal><Eyebrow>Dúvidas frequentes</Eyebrow></Reveal>
-          <Reveal as="h2" className="h2" delay={100}>
-            Antes de <Accent>agendar</Accent>.
-          </Reveal>
-          <Reveal as="p" className="muted" delay={200}>
-            Não encontrou sua pergunta? Mande pelo WhatsApp, a equipe responde.
-          </Reveal>
-        </div>
+    <section className="section" aria-labelledby="faq-t">
+      <div className="wrap">
+        <Reveal as="h2" id="faq-t" className="h2 faq__title">Antes de agendar</Reveal>
         <div className="faq">
-          {faq.map((f, i) => {
-            const isOpen = open === i
-            return (
-              <div key={f.q} className={`faq__item${isOpen ? ' faq__item--open' : ''}`}>
+          <ul className="faq__list">
+            {items.map((f, i) => (
+              <li key={f.q} className={i === current ? 'is-current' : ''}>
                 <h3>
                   <button
+                    id={`${base}-q${i}`}
+                    aria-expanded={i === current}
+                    aria-controls={`${base}-a${i}`}
+                    onClick={() => setCurrent(i)}
                     className="faq__q"
-                    aria-expanded={isOpen}
-                    aria-controls={`${base}-${i}`}
-                    onClick={() => setOpen(isOpen ? null : i)}
                   >
                     {f.q}
-                    <span className="faq__icon" aria-hidden="true" />
+                    <span className="faq__mark" aria-hidden="true" />
                   </button>
                 </h3>
-                <div id={`${base}-${i}`} className="faq__a" role="region" hidden={!isOpen}>
+                {/* celular: resposta logo abaixo da pergunta */}
+                <div id={`${base}-a${i}`} className="faq__a faq__a--inline" hidden={i !== current}>
                   <p>{f.a}</p>
                 </div>
-              </div>
-            )
-          })}
+              </li>
+            ))}
+          </ul>
+          {/* desktop: resposta no painel ao lado */}
+          <div className="faq__panel" aria-live="polite" key={current}>
+            <p className="faq__panel-q">{items[current].q}</p>
+            <p className="faq__panel-a">{items[current].a}</p>
+            <p className="faq__more">
+              Outra dúvida? <WhatsAppLinkInline>Pergunte pelo WhatsApp</WhatsAppLinkInline>
+            </p>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-/* ── Localização ───────────────────────────────────────────── */
-export function Location() {
+function WhatsAppLinkInline({ children }: { children: React.ReactNode }) {
   const c = useClinic()
   return (
-    <section id="localizacao" className="section">
-      <div className="container location">
-        <div className="location__info">
-          <Reveal><Eyebrow>Localização</Eyebrow></Reveal>
-          <Reveal as="h2" className="h2" delay={100}>
-            No {c.district} de <Accent>{c.city}</Accent>.
-          </Reveal>
-          <Reveal as="dl" className="info-list" delay={200}>
-            <div>
-              <dt>Endereço</dt>
-              <dd>{c.street} – {c.district}<br />{c.city} · {c.uf}</dd>
-            </div>
-            <div>
-              <dt>Horário</dt>
-              <dd>{c.hoursWeek}<br />Atendimento aos sábados de manhã: {c.hoursSat.replace(/^Sábado,\s*/i, '')}</dd>
-            </div>
-            <div>
-              <dt>WhatsApp</dt>
-              <dd><a href={whatsappUrl(c)} target="_blank" rel="noopener">{c.whatsappDisplay}</a></dd>
-            </div>
-          </Reveal>
-          <Reveal className="btn-row" delay={260}>
-            <WhatsAppButton />
-            <a className="btn btn--ghost" href={mapsUrl(c)} target="_blank" rel="noopener">
-              Como chegar <Arrow />
-            </a>
-          </Reveal>
+    <a className="link" href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">
+      {children} <Arrow dir="up-right" />
+    </a>
+  )
+}
+
+/* ── Localização: mapa em largura total + painel ───────────── */
+export function Location() {
+  const c = useClinic()
+  const [mapReady, setMapReady] = useState(false)
+  return (
+    <section id="localizacao" className="location" aria-labelledby="local-t">
+      <div className={`location__map${mapReady ? ' is-ready' : ''}`}>
+        <iframe
+          title={`Mapa: ${addressLine(c)}`}
+          src={mapsEmbedUrl(c)}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          onLoad={() => setMapReady(true)}
+        />
+        {/* Enquanto o mapa carrega (ou se for bloqueado), o endereço continua útil. */}
+        <div className="map-fallback" aria-hidden={mapReady}>
+          <svg viewBox="0 0 400 200" aria-hidden="true"><path d="M20 200a180 180 0 0 1 360 0" /></svg>
+          <p>{c.street}<br />{c.district} · {c.city}</p>
+          <a className="link" href={mapsUrl(c)} target="_blank" rel="noopener" tabIndex={mapReady ? -1 : 0}>
+            Abrir no Google Maps <Arrow dir="up-right" />
+          </a>
         </div>
-        <Reveal className="location__map" delay={150}>
-          <iframe
-            title={`Mapa: ${addressLine(c)}`}
-            src={mapsEmbedUrl(c)}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+      </div>
+      <div className="wrap location__wrap">
+        <Reveal className="location__panel">
+          <h2 id="local-t" className="h2">{c.district ? `No ${c.district} de ${c.city}` : `Em ${c.city}`}</h2>
+          <dl className="info">
+            {c.street && <div><dt>Endereço</dt><dd>{c.street}{c.district && ` – ${c.district}`}<br />{c.city} · {c.uf}</dd></div>}
+            {c.hoursWeek && <div><dt>Durante a semana</dt><dd>{c.hoursWeek}</dd></div>}
+            {c.hoursSat && <div><dt>Sábado</dt><dd>{c.hoursSat.replace(/^Sábado,\s*/i, '')}</dd></div>}
+            {c.whatsappDisplay && <div><dt>WhatsApp</dt><dd><a className="link" href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">{c.whatsappDisplay}</a></dd></div>}
+          </dl>
+          <div className="actions">
+            <WhatsAppButton />
+            <ButtonLink href={mapsUrl(c)} external variant="secondary">
+              Como chegar <Arrow dir="up-right" />
+            </ButtonLink>
+          </div>
         </Reveal>
       </div>
     </section>
@@ -96,29 +107,30 @@ export function Location() {
 /* ── Rodapé ────────────────────────────────────────────────── */
 export function Footer() {
   const c = useClinic()
+  const nav = navFor(c)
   return (
     <footer className="footer">
-      <div className="container footer__grid">
-        <div>
-          <p className="brand brand--light">
-            {c.name} <em className="accent-light">{c.nameAccent}</em>
-          </p>
-          <p className="footer__muted">Atendimento odontológico com planejamento individual.</p>
-        </div>
+      <div className="wrap footer__top">
+        <a href="#inicio" className="brand brand--light">
+          <HorizonMark size={30} className="brand__mark" />
+          <span className="brand__name">{c.name}{c.nameAccent && <> <em>{c.nameAccent}</em></>}</span>
+        </a>
         <nav aria-label="Rodapé" className="footer__nav">
           {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
         </nav>
-        <div>
+        <div className="footer__contact">
           <p>{addressLine(c)}</p>
-          <p>{c.hoursWeek}<br />{c.hoursSat}</p>
-          <p><a href={whatsappUrl(c)} target="_blank" rel="noopener">WhatsApp {c.whatsappDisplay}</a></p>
+          {c.hoursWeek && <p>{[c.hoursWeek, c.hoursSat].filter(Boolean).join(' · ')}</p>}
+          {c.whatsappDisplay && <p><a href={whatsappUrl(c)} target="_blank" rel="noopener" data-wa="">WhatsApp {c.whatsappDisplay}</a></p>}
         </div>
       </div>
-      <div className="container footer__legal">
+      <div className="wrap footer__legal">
         <p>
-          {fullName(c)} · Inscrição {c.clinicCro} · Responsável técnica: {c.techLead.name} · {c.techLead.cro} · {c.city} · {c.uf}
+          {[fullName(c), c.clinicCro && `Inscrição ${c.clinicCro}`].filter(Boolean).join(' · ')}
+          <br />
+          {[c.techLead && `Responsável técnico(a): ${c.techLead.name}`, c.techLead?.cro, `${c.city} · ${c.uf}`].filter(Boolean).join(' · ')}
         </p>
-        <p>© {new Date().getFullYear()} {fullName(c)}</p>
+        <p>© {new Date().getFullYear()}</p>
       </div>
     </footer>
   )
@@ -127,18 +139,29 @@ export function Footer() {
 /* ── WhatsApp flutuante (após 60% da primeira tela) ────────── */
 export function WhatsAppFab() {
   const c = useClinic()
-  const visible = useScrolledPast(0.6)
+  const past = useScrolledPast(0.6)
+  const [nearEnd, setNearEnd] = useState(false)
+  // Some quando a chamada final ou o rodapé aparecem: ali já há botão de agendar.
+  useEffect(() => {
+    const end = document.getElementById('agendar')
+    if (!end || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([e]) => setNearEnd(e.isIntersecting || e.boundingClientRect.top < 0), { threshold: 0 })
+    io.observe(end)
+    return () => io.disconnect()
+  }, [])
+  const visible = past && !nearEnd
   return (
     <a
-      className={`fab${visible ? ' fab--in' : ''}`}
+      className={`fab${visible ? ' is-in' : ''}`}
       href={whatsappUrl(c)}
       target="_blank"
       rel="noopener"
       aria-label="Agendar pelo WhatsApp"
+      data-wa=""
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
     >
-      <WhatsAppIcon size={24} />
+      <WhatsAppIcon size={20} />
       <span className="fab__label">Agendar</span>
     </a>
   )

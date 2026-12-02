@@ -1,0 +1,13 @@
+{
+  "_sobre": "Fotos provisórias do Unsplash (licença Unsplash). Ambientes genéricos, NÃO da clínica: trocar pelas reais antes de publicar. Para trocar: coloque os arquivos em src/assets/photos com o mesmo nome (ex.: hero-900.jpg) ou mude o id aqui e rode `npm run fotos`.",
+  "widths": [600, 900, 1400],
+  "photos": {
+    "hero": "photo-1697228428504-36bc0c5efb05",
+    "care": "photo-1495573020741-8a2f372bbec3",
+    "galeria-1": "photo-1784012980517-005c26585344",
+    "galeria-2": "photo-1698749778813-ad5f2814e50f",
+    "galeria-3": "photo-1606811856475-5e6fcdc6e509",
+    "galeria-4": "photo-1648802888031-33d204c3dc4c",
+    "galeria-5": "photo-1765371514331-9d4e3228eed9"
+  }
+}

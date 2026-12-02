@@ -1,0 +1,66 @@
+/* ─────────────────────────────────────────────────────────────
+   Aurora · design tokens
+   Ver DESIGN.md para o racional de cada valor.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Cor — papéis */
+  --bg: #f4efe7;               /* marfim */
+  --surface: #ebe3d6;          /* areia */
+  --surface-2: #e2d7c6;        /* areia funda (hover, faixas) */
+  --surface-elevated: #fbf8f3; /* branco quente: molduras, painéis */
+  --primary: #1e1b17;          /* grafite quente */
+  --secondary: #5e574c;        /* pedra */
+  --accent: #8a6a43;           /* bronze — só ≥ 24px ou traços */
+  --accent-ink: #6f5434;       /* bronze p/ texto pequeno */
+  --border: #d6cab7;
+  --border-strong: #b9ab95;
+  --on-primary: #f4efe7;
+  --on-primary-muted: #c9bfb0;
+  --gold: #b8893f;             /* estrelas */
+
+  --success: #4f6b4a;
+  --warning: #9a6a1f;
+  --danger: #9b3b2e;
+  --info: #3f5f6e;
+
+  /* Tipografia */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Instrument Sans', system-ui, sans-serif;
+  --fs-display: clamp(56px, min(9.2vw, 15svh), 136px);
+  --fs-h2: clamp(38px, 4.6vw, 64px);
+  --fs-h3: clamp(24px, 2.3vw, 32px);
+  --fs-lead: clamp(18px, 1.4vw, 21px);
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-label: 12px;
+  --lh-tight: 0.95;
+  --lh-title: 1.04;
+  --lh-body: 1.6;
+  --tracking-label: 0.18em;
+
+  /* Espaço (base 4) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 144px;
+  --section: clamp(96px, 11vw, 168px);
+  --gutter: clamp(20px, 4vw, 48px);
+  --max: 1360px;
+
+  /* Forma */
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --frame: 10px;               /* passe-partout das fotos */
+  --shadow-float: 0 1px 2px rgba(30, 27, 23, 0.06), 0 18px 40px -18px rgba(30, 27, 23, 0.28);
+
+  /* Movimento */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 150ms;
+  --t-mid: 400ms;
+  --t-slow: 1000ms;
+
+  /* Breakpoints (referência; CSS não lê var em @media): 640 · 860 · 1080 */
+}
+
+[data-accent='aurora'] {
+  --accent: #a8714f;
+  --accent-ink: #84553a;
+}

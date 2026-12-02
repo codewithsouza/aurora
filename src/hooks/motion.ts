@@ -3,64 +3,61 @@ import { useEffect, useRef, useState } from 'react'
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Marca o elemento com data-in quando entra na tela (texto subindo, 1 s, via CSS). */
-export function useReveal<T extends HTMLElement>() {
+/** Dispara uma vez quando o elemento entra na tela. */
+export function useInView<T extends HTMLElement>(threshold = 0.15) {
   const ref = useRef<T>(null)
+  const [inView, setInView] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-      el.dataset.in = 'true'
+      setInView(true)
       return
     }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          el.dataset.in = 'true'
+          setInView(true)
           io.disconnect()
         }
       },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+      { threshold, rootMargin: '0px 0px -8% 0px' },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [threshold])
+  return { ref, inView }
+}
+
+/** Marca o elemento com data-in quando entra na tela (texto subindo, 1 s, via CSS). */
+export function useReveal<T extends HTMLElement>() {
+  const { ref, inView } = useInView<T>()
+  useEffect(() => {
+    if (inView && ref.current) ref.current.dataset.in = 'true'
+  }, [inView, ref])
   return ref
 }
 
-/** Contador que sobe de 0 até `target` quando o elemento aparece. */
-export function useCountUp<T extends HTMLElement>(target: number, duration = 1800) {
-  const ref = useRef<T>(null)
+/** Número que sobe de 0 até `target` quando `start` vira true. */
+export function useCountUp(target: number, start: boolean, duration = 1600) {
   const [value, setValue] = useState(0)
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    if (!start) return
+    if (prefersReducedMotion()) {
       setValue(target)
       return
     }
     let raf = 0
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        io.disconnect()
-        const t0 = performance.now()
-        const tick = (t: number) => {
-          const k = Math.min(1, (t - t0) / duration)
-          setValue(Math.round(target * (1 - Math.pow(1 - k, 3))))
-          if (k < 1) raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-      },
-      { threshold: 0.4 },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      cancelAnimationFrame(raf)
+    const t0 = performance.now()
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / duration)
+      setValue(Math.round(target * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
     }
-  }, [target, duration])
-  return { ref, value }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, start, duration])
+  return value
 }
 
 /** true depois que a página rola além de `fraction` da altura da janela. */
